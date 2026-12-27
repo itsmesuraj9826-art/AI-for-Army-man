@@ -1,0 +1,12 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "node scripts/preflight.mjs"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["drizzle/*.sql", "web/*.html", "engine/hero.webp", "engine/manrope.woff2", "engine/Manrope-LICENSE.txt"]
+  external_node_modules = ["@netlify/blobs"]
