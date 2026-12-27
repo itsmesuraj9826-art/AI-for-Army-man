@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>VeerSetu AI | Login</title>
+
+<style>
+@font-face {
+    font-family: Manrope;
+    src: url('/font.woff2');
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Manrope, Arial, sans-serif;
+    background: #f7f9f7;
+    color: #183429;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    min-height: 100vh;
+}
+
+aside {
+    background:
+        linear-gradient(
+            rgba(10,35,20,0.4),
+            rgba(10,35,20,0.85)
+        ),
+        url('/banner.webp') center/cover;
+    color: white;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.gold {
+    color: #efca83;
+}
+
+h1 {
+    font-size: 48px;
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 50px 12%;
+}
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccd8ce;
+    border-radius: 10px;
+    font-size: 16px;
+    background: white;
+}
+
+input:focus {
+    outline: 2px solid #37694a;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #214d35;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #356747;
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+.alt {
+    background: transparent;
+    color: #214d35;
+    margin-top: 10px;
+}
+
+.alt:hover {
+    background: #e3efe4;
+}
+
+#warning {
+    color: #b42318;
+    font-size: 14px;
+}
+
+small {
+    color: #52665c;
+}
+
+footer {
+    background: #eaf0e8;
+    padding: 15px;
+    margin-top: 25px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+@media (max-width: 790px) {
+    body {
+        display: block;
+    }
+
+    aside {
+        padding: 25px;
+        min-height: 230px;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+    main {
+        padding: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside>
+    <div class="logo">
+        VeerSetu <span class="gold">AI</span>
+    </div>
+
+    <div>
+        <span class="gold">
+            CAREERS AFTER SERVICE
+        </span>
+
+        <h1>
+            Your experience.<br>
+            Your next role.
+        </h1>
+
+        <p>
+            Connecting military experience
+            with civilian opportunities.
+        </p>
+    </div>
+</aside>
+
+<main>
+
+    <small>MODE13</small>
+
+    <h2 id="title">Welcome back</h2>
+
+    <small>
+        Sign in using your enrolled Army number
+        or assigned staff ID.
+    </small>
+
+    <form id="form">
+
+        <label for="uid">
+            Army number or staff ID
+        </label>
+
+        <input
+            id="uid"
+            type="text"
+            autocomplete="username"
+            placeholder="Enter your ID"
+            maxlength="32"
+            required
+        >
+
+        <div id="activation" hidden>
+
+            <label for="code">
+                One-time activation code
+            </label>
+
+            <input
+                id="code"
+                autocomplete="one-time-code"
+                placeholder="Enter activation code"
+            >
+
+        </div>
+
+        <label for="pwd" id="pl">
+            Password
+        </label>
+
+        <input
+            id="pwd"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            maxlength="128"
+            required
+        >
+
+        <p id="warning" role="alert"></p>
+
+        <button type="submit" id="submitBtn">
+            Sign in
+        </button>
+
+    </form>
+
+    <button class="alt" id="toggle" type="button">
+        First time? Activate account
+    </button>
+
+    <footer>
+        <!--NOTICE-->
+    </footer>
+
+    <p>
+        <small>
+            Independent prototype · No official Army affiliation
+        </small>
+    </p>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+$('toggle').onclick = () => {
+
+    const activate = $('activation').hidden;
+
+    $('activation').hidden = !activate;
+
+    $('code').required = activate;
+
+    $('pl').textContent = activate
+        ? 'New password (minimum 12 characters)'
+        : 'Password';
+
+    $('pwd').autocomplete = activate
+        ? 'new-password'
+        : 'current-password';
+
+    $('pwd').minLength = activate ? 12 : 1;
+
+    $('pwd').value = '';
+
+    $('warning').textContent = '';
+
+    $('toggle').textContent = activate
+        ? 'Back to sign in'
+        : 'First time? Activate account';
+
+    $('title').textContent = activate
+        ? 'Activate account'
+        : 'Welcome back';
+
+    $('submitBtn').textContent = activate
+        ? 'Activate account'
+        : 'Sign in';
+};
+
+$('form').onsubmit = async event => {
+
+    event.preventDefault();
+
+    $('submitBtn').disabled = true;
+
+    $('warning').textContent = '';
+
+    const endpoint = $('activation').hidden
+        ? '/auth/login'
+        : '/auth/activate';
+
+    try {
+
+        const response = await fetch(endpoint, {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'X-VeerSetu': '1'
+            },
+
+            body: JSON.stringify({
+                id: $('uid').value.trim(),
+                password: $('pwd').value,
+                code: $('code').value.trim()
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+
+            window.location.replace('/');
+
+        } else {
+
+            $('warning').textContent =
+                data.error || 'Login failed.';
+
+        }
+
+    } catch (error) {
+
+        $('warning').textContent =
+            'Connection unavailable. Please try again.';
+
+    } finally {
+
+        $('submitBtn').disabled = false;
+
+    }
+
+};
+
+</script>
+
+</body>
+</html>
