@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>VeerSetu AI | Administration</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6f3;
+    color: #19372c;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #19372c;
+    color: white;
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header a {
+    color: #ffdc99;
+    text-decoration: none;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px;
+}
+
+section {
+    background: white;
+    border: 1px solid #d9e4db;
+    border-radius: 15px;
+    padding: 24px;
+    margin: 20px 0;
+    overflow: auto;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+button {
+    background: #245038;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button:hover {
+    background: #36734f;
+}
+
+textarea, select, input {
+    padding: 12px;
+    border: 1px solid #ccd8ce;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    margin: 15px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e4ebe5;
+    text-align: left;
+}
+
+th {
+    background: #eaf1eb;
+}
+
+pre {
+    padding: 15px;
+    background: #edf4e8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#msg {
+    color: #b42318;
+}
+
+#mode {
+    background: #fff3d8;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+small {
+    color: #596a5e;
+}
+
+@media(max-width: 600px) {
+    main {
+        padding: 12px;
+    }
+
+    section {
+        padding: 15px;
+    }
+
+    input, select {
+        max-width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <strong>VeerSetu AI | Administrator</strong>
+
+    <a href="/">Recruitment Dashboard</a>
+
+    <button id="out">Sign Out</button>
+</header>
+
+<main>
+
+<h1>Access Management</h1>
+
+<p id="mode">Loading administrator panel...</p>
+
+<section>
+
+<h2>Issue Activation Codes</h2>
+
+<p>
+    Register approved candidates and employers.
+    Use fictional information for demonstration.
+</p>
+
+<select id="role">
+    <option value="candidate">
+        Army Personnel
+    </option>
+
+    <option value="employer">
+        Employer
+    </option>
+</select>
+
+<p>
+    <small>
+        Enter one ID per line.
+        Maximum 100 IDs at a time.
+    </small>
+</p>
+
+<input type="file"
+       id="file"
+       accept=".txt,.csv">
+
+<textarea
+    id="ids"
+    rows="5"
+    placeholder="DEMO2001&#10;DEMO2002&#10;DEMO2003"
+></textarea>
+
+<button id="issue">
+    Generate Activation Codes
+</button>
+
+<button id="clear">
+    Hide Codes
+</button>
+
+<pre id="codes" hidden></pre>
+
+<p id="msg" role="alert"></p>
+
+</section>
+
+<section>
+
+<h2>Registered Users</h2>
+
+<p>
+    <small>
+        Only the final four characters of each ID
+        are displayed.
+    </small>
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID Ending</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody id="list"></tbody>
+</table>
+
+</section>
+
+<section>
+    <h2>Recent Access Activity</h2>
+    <div id="events"></div>
+</section>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let busy = false;
+
+async function call(payload) {
+
+    const options = payload ? {
+        method: 'POST',
+
+        headers: {
+            'Content-Type': 'application/json',
+            'X-VeerSetu': '1'
+        },
+
+        body: JSON.stringify(payload)
+
+    } : {};
+
+    const response = await fetch(
+        '/api/roster',
+        options
+    );
+
+    if (response.status === 401) {
+        location.replace('/login');
+        throw new Error('Session expired.');
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || 'Request failed.'
+        );
+    }
+
+    return data;
+}
+
+async function refresh(payload) {
+
+    if (busy) return;
+
+    busy = true;
+
+    $('msg').textContent = '';
+
+    try {
+
+        if (payload) {
+
+            const result = await call(payload);
+
+            $('codes').hidden = true;
+            $('codes').textContent = '';
+
+            if (result.codes) {
+
+                $('codes').hidden = false;
+
+                $('codes').textContent =
+                    'Activation codes valid for 24 hours\n\n'
+                    + result.codes.map(
+                        item => item.id + '   ' + item.code
+                    ).join('\n');
+
+                $('ids').value = '';
+                $('file').value = '';
+            }
+        }
+
+        const data = await call();
+
+        $('mode').textContent = data.demo
+            ? 'Demo Mode — Use DEMO or EMP-DEMO IDs only.'
+            : 'Approved roster mode.';
+
+        $('list').replaceChildren();
+
+        for (const member of data.members) {
+
+            const row = $('list').insertRow();
+
+            const status = !member.enabled
+                ? 'Disabled'
+                : member.ready
+                ? 'Active'
+                : member.expires > Date.now()
+                ? 'Invited'
+                : 'Expired';
+
+            const values = [
+                '****' + member.suffix,
+                member.role,
+                status
+            ];
+
+            for (const value of values) {
+                row.insertCell().textContent = value;
+            }
+
+            const cell = row.insertCell();
+
+            const actions = [
+                member.enabled ? 'disable' : 'enable',
+                'reset'
+            ];
+
+            for (const action of actions) {
+
+                const button =
+                    document.createElement('button');
+
+                button.textContent =
+                    action.charAt(0).toUpperCase()
+                    + action.slice(1);
+
+                button.onclick = () => {
+
+                    if (confirm(
+                        action + ' this account? '
+                        + 'Active sessions will end.'
+                    )) {
+
+                        refresh({
+                            action: action,
+                            uid: member.uid
+                        });
+                    }
+                };
+
+                cell.append(button);
+            }
+        }
+
+        $('events').replaceChildren();
+
+        for (const event of data.events) {
+
+            const paragraph =
+                document.createElement('p');
+
+            paragraph.textContent =
+                new Date(event.at).toLocaleString()
+                + ' | ' + event.action
+                + ' | ****' + event.suffix;
+
+            $('events').append(paragraph);
+        }
+
+    } catch (error) {
+
+        $('msg').textContent = error.message;
+
+    } finally {
+
+        busy = false;
+    }
+}
+
+$('issue').onclick = () => {
+
+    refresh({
+        action: 'issue',
+        ids: $('ids').value,
+        role: $('role').value
+    });
+};
+
+$('clear').onclick = () => {
+
+    $('codes').hidden = true;
+    $('codes').textContent = '';
+};
+
+$('file').onchange = async () => {
+
+    const file = $('file').files[0];
+
+    if (file && file.size < 10000) {
+
+        $('ids').value = await file.text();
+
+    } else {
+
+        $('msg').textContent =
+            'Choose a file smaller than 10 KB.';
+    }
+};
+
+$('out').onclick = async () => {
+
+    const response = await fetch('/auth/logout', {
+
+        method: 'POST',
+
+        headers: {
+            'Content-Type': 'application/json',
+            'X-VeerSetu': '1'
+        },
+
+        body: '{}'
+    });
+
+    if (response.ok) {
+        location.replace('/login');
+    }
+};
+
+window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+});
+
+refresh();
+
+</script>
+
+</body>
+</html>
