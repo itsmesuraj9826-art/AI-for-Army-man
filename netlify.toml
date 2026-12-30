@@ -1,7 +1,7 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
-  command = "tar -xzf veersetu-app.tar.gz && npm ci --no-audit --no-fund && node scripts/preflight.mjs"
+  command = "tar -xzf veersetu-app.tar.gz && npm ci --no-audit --no-fund && node scripts/model163.mjs && node scripts/preflight.mjs"
 
 [build.environment]
   NODE_VERSION = "24"
